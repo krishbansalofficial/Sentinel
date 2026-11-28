@@ -38,3 +38,10 @@ test("try a sample, then open its shareable link", async ({ page }) => {
   await page.getByLabel("Expected signer fingerprint").fill(samples.signer_fingerprint);
   await expect(page.getByTestId("verdict")).toContainText("VALID");
 });
+
+test("sidebar sample links open a sample through ?sample=", async ({ page }) => {
+  await page.goto("/?sample=tampered.sentinel");
+  await expect(page.getByTestId("verdict")).toContainText("INVALID");
+  await page.goto("/?sample=..%2F..%2Fpackage.json"); // only listed samples are fetched
+  await expect(page.getByTestId("verdict")).toHaveCount(0);
+});

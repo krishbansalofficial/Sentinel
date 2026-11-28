@@ -23,7 +23,7 @@ export function PinCheck({ signer }: { signer: string }) {
       <VerdictBanner verdict={verdict} reason={reason} />
       <input value={pin} onChange={(e) => setPin(e.target.value)} placeholder="Expected signer fingerprint"
              aria-label="Expected signer fingerprint"
-             className="w-full rounded-md border border-slate-700 bg-slate-900 px-3 py-2 font-mono text-xs" />
+             className="h-8 w-full rounded-md border border-input bg-card px-3 font-mono text-xs text-foreground outline-none focus-visible:ring-2 focus-visible:ring-primary/40" />
     </div>
   );
 }
