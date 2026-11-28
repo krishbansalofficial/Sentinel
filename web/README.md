@@ -27,9 +27,11 @@ Not ported:
 
 ## Shareable links
 
-`POST /api/share` takes the bundle bytes and verifies them again on the server. It then stores
-only summary metadata under the payload's SHA-256, with a 90-day expiry. Code, diffs, journal
-contents and the bundle itself are never stored. `/v/<sha256>` shows the stored result.
+`POST /api/share` takes the bundle bytes (read as a stream and capped at 4 MB) and verifies them
+again on the server. It then stores only summary metadata under the payload's SHA-256, with a 90-day
+expiry. Writes are create-only, so a stored record is never rewritten. Code, diffs, journal contents
+and the bundle itself are never stored. No verdict is stored either: VALID depends on which signer
+the *reader* trusts, so `/v/<sha256>` asks each visitor for the fingerprint they expect.
 
 Storage is Upstash Redis (free tier) over its REST API, read from `KV_REST_API_URL` and
 `KV_REST_API_TOKEN` (or `UPSTASH_REDIS_REST_URL`/`_TOKEN`). Without those variables it uses

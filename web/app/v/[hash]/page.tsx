@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Badge, Hash, Row, VerdictBanner } from "@/components/ui";
+import { PinCheck } from "@/components/PinCheck";
+import { Badge, Hash, Row } from "@/components/ui";
 import { loadShared } from "@/lib/share";
 
 export const dynamic = "force-dynamic";
@@ -19,7 +20,7 @@ export default async function SharedPassport({ params }: { params: Promise<{ has
           metadata below. To check it yourself, verify the original <code>.sentinel</code> file and compare its payload hash.
         </p>
       </header>
-      <VerdictBanner verdict={record.verdict} reason={record.reason} />
+      <PinCheck signer={record.signerFingerprint} />
       <div className="space-y-2 rounded-lg border border-slate-800 bg-slate-900 p-4">
         <Row label="Payload SHA-256"><Hash value={record.payloadSha256} full /></Row>
         <Row label="Change ID"><Hash value={record.changeId} full /></Row>

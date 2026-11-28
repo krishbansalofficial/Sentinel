@@ -31,8 +31,7 @@ export function Viewer() {
 
   async function createLink() {
     if (!loaded) return;
-    const query = pin.trim() ? `?pin=${encodeURIComponent(pin.trim())}` : "";
-    const response = await fetch(`/api/share${query}`, { method: "POST", body: loaded.bytes as BodyInit });
+    const response = await fetch("/api/share", { method: "POST", body: loaded.bytes as BodyInit });
     const body = await response.json();
     setShare(response.ok ? { url: new URL(body.path, location.origin).href, persistent: body.persistent } : { error: body.error });
   }

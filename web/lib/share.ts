@@ -7,10 +7,10 @@
 
 import type { VerificationResult } from "./verify";
 
+// No verdict is stored: VALID depends on which signer the *reader* trusts, so the shared
+// page asks each visitor for their own expected fingerprint instead of reusing the uploader's.
 export interface SharedPassport {
   payloadSha256: string;
-  verdict: VerificationResult["verdict"];
-  reason: string;
   changeId: string;
   signerFingerprint: string;
   signerIdentity: string;
@@ -37,8 +37,7 @@ export function toShared(result: VerificationResult): SharedPassport {
   const c = result.claims!;
   const d = c.diff_coverage;
   return {
-    payloadSha256: result.payloadSha256!, verdict: result.verdict, reason: result.reason,
-    changeId: result.changeId!, signerFingerprint: result.signerFingerprint!,
+    payloadSha256: result.payloadSha256!, changeId: result.changeId!, signerFingerprint: result.signerFingerprint!,
     signerIdentity: result.signerIdentity!, signerProvider: result.signerProvider!,
     verifiedAt: new Date().toISOString(),
     summary: {
@@ -61,11 +60,12 @@ async function redis(command: string[]): Promise<unknown> {
   return ((await response.json()) as { result: unknown }).result;
 }
 
+/** Create-only: the first verified upload of a payload wins and is never rewritten. */
 export async function saveShared(record: SharedPassport): Promise<void> {
   const key = `passport:${record.payloadSha256}`;
   const value = JSON.stringify(record);
-  if (persistent) await redis(["SET", key, value, "EX", String(TTL_SECONDS)]);
-  else memory.set(key, value);
+  if (persistent) await redis(["SET", key, value, "EX", String(TTL_SECONDS), "NX"]);
+  else if (!memory.has(key)) memory.set(key, value);
 }
 
 export async function loadShared(hash: string): Promise<SharedPassport | null> {

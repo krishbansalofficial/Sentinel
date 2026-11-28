@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
+const samples = JSON.parse(readFileSync(new URL("../public/samples/samples.json", import.meta.url), "utf8"));
 const sample = (name: string) => fileURLToPath(new URL(`../public/samples/${name}`, import.meta.url));
 
 test("upload a Passport and render its timeline", async ({ page }) => {
@@ -30,6 +32,9 @@ test("try a sample, then open its shareable link", async ({ page }) => {
   await expect(link).toHaveText(/\/v\/[0-9a-f]{64}$/);
   await link.click();
   await expect(page.getByRole("heading", { name: "Shared Passport result" })).toBeVisible();
-  await expect(page.getByTestId("verdict")).toContainText("VALID");
   await expect(page.getByText("DENY")).toBeVisible();
+  // The uploader's pin is not carried over: each reader pins the signer they trust.
+  await expect(page.getByTestId("verdict")).toContainText("INDETERMINATE");
+  await page.getByLabel("Expected signer fingerprint").fill(samples.signer_fingerprint);
+  await expect(page.getByTestId("verdict")).toContainText("VALID");
 });
