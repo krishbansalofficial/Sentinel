@@ -1,0 +1,20 @@
+{
+  "signer_fingerprint": "FZU7P3UN-PWYGIGOO-VF5W4STN-EYYPOL7J-RELHMU4F-53GL5BHU-RHFA",
+  "samples": [
+    {
+      "file": "passing.sentinel",
+      "title": "Passing change",
+      "expected": "VALID"
+    },
+    {
+      "file": "policy-denied.sentinel",
+      "title": "Signed, but policy denied",
+      "expected": "VALID"
+    },
+    {
+      "file": "tampered.sentinel",
+      "title": "Tampered after signing",
+      "expected": "INVALID"
+    }
+  ]
+}
