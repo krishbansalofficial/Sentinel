@@ -44,6 +44,8 @@ node_modules/
 !/.github/**/*.md
 # HANDOFF rule 9: every benchmark documents its command, hardware and raw output.
 !/bench/**/*.md
+# The Passport Viewer documents its verification model next to the code.
+!/web/**/*.md
 *.txt
 /*.pdf
 /brag-output/

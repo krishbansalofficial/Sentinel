@@ -2,3 +2,6 @@
 # keep LF in every checkout so the check does not fail on CRLF line endings.
 openapi.json text eol=lf
 apps/desktop/src/lib/api/generated/** text eol=lf
+
+# Signed Passport bundles are byte-exact ZIPs; never convert line endings.
+*.sentinel binary
